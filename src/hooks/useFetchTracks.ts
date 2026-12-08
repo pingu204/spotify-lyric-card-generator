@@ -3,11 +3,21 @@ import { useEffect, useRef, useState } from "react";
 const API_KEY = "fe00a3010a03fabd46b5a781426f1f62"
 
 export interface Info {
-    image: {
-        "#text": string
-    }[];
+    image: string
     name: string;
     artist: string;
+}
+
+interface DeezerTrack {
+    title: string;
+    artist: {
+        name: string;
+    }
+    album: {
+        title: string;
+        cover: string;
+        cover_medium: string;
+    }
 }
 
 export function useFetchTracks() {
@@ -27,21 +37,33 @@ export function useFetchTracks() {
     }
 
     const fetchTracks = async () => {
-        const response = await fetch(`https://ws.audioscrobbler.com/2.0/?method=track.search&track=${query}&api_key=${API_KEY}&format=json&limit=15`)
+        const response = await fetch(`/api/deezer/search/track?q=${query}`)
+        // const response = await fetch(`https://ws.audioscrobbler.com/2.0/?method=track.search&track=${query}&api_key=${API_KEY}&format=json&limit=15`)
 
         if (response.ok) {
             const data = await response.json()
-            const results = data?.results?.trackmatches?.track
-            const tracksWithImages = await Promise.all(
-                results.map(async (track: Info) => ({
-                    ...track,
-                    image: await fetchCoverArt(track.artist, track.name),
-                }))
+            const results = data?.data
+            const fetchedTracks = results.map((result: DeezerTrack) =>
+                ({
+                    name: result.title,
+                    artist: result.artist.name,
+                    image: result.album.cover_medium,
+                })
             )
 
-            setTracks(tracksWithImages.filter((track) => track.image?.[1]?.["#text"]))
-            // setTracks(data?.results?.trackmatches?.track)
-            // return data
+            setTracks(fetchedTracks)
+            return data
+            // const results = data?.results?.trackmatches?.track
+            // const tracksWithImages = await Promise.all(
+            //     results.map(async (track: Info) => ({
+            //         ...track,
+            //         image: await fetchCoverArt(track.artist, track.name),
+            //     }))
+            // )
+
+            // setTracks(tracksWithImages.filter((track) => track.image?.[1]?.["#text"]))
+            // // setTracks(data?.results?.trackmatches?.track)
+            // // return data
         }
 
         return null

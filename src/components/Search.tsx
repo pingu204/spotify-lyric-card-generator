@@ -6,8 +6,6 @@ import Hero from "../assets/hero.png"
 const Search = () => {
     const { query, setQuery, tracks, chosenIdx, setChosenIdx } = useFetchTracks()
 
-    console.log("TRACKS", tracks)
-
     return (<>
         <section className="w-full bg-grid grow overflow-y-hidden flex flex-col">
         <div className="w-[90%] grow overflow-y-hidden lg:w-[50%] place-self-center flex flex-col gap-4 py-8 justify-center">
@@ -44,7 +42,7 @@ const Search = () => {
             </>}
             {(chosenIdx == null) && <div className="overflow-y-auto scrollbar-none grid grid-cols-2 py-3 gap-4">
                 {tracks.map(({name, artist, image}, idx) => <>
-                    {image?.[1]?.["#text"] && 
+                    {image && 
                         <SearchResult 
                             key={idx}
                             name={name}
