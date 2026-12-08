@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-const API_KEY = "fe00a3010a03fabd46b5a781426f1f62"
-
 export interface Info {
     image: string
     name: string;
@@ -26,15 +24,6 @@ export function useFetchTracks() {
     const [tracks, setTracks] = useState<Info[]>([])
 
     const timerRef = useRef<ReturnType<typeof setTimeout>>(null)
-
-    const fetchCoverArt = async (artist: string, track: string) => {
-        const response = await fetch(`https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${API_KEY}&artist=${artist}&track=${track}&format=json`)
-
-        if (response.ok) {
-            const data = await response.json()
-            return data?.track?.album?.image
-        }
-    }
 
     const fetchTracks = async () => {
         const response = await fetch(`/api/deezer/search/track?q=${query}`)
