@@ -9,14 +9,4 @@ export default defineConfig({
         tailwindcss(),
         react()
     ],
-    server: {
-        proxy: {
-        "/api/deezer": {
-            target: "https://api.deezer.com",
-            changeOrigin: true,
-            rewrite: (path) =>
-            path.replace(/^\/api\/deezer/, ""),
-        },
-        },
-    },
 })

@@ -6,16 +6,10 @@ export interface Info {
     artist: string;
 }
 
-interface DeezerTrack {
-    title: string;
-    artist: {
-        name: string;
-    }
-    album: {
-        title: string;
-        cover: string;
-        cover_medium: string;
-    }
+interface ItunesTrack {
+    trackName: string;
+    artistName: string;
+    artworkUrl60: string;
 }
 
 export function useFetchTracks() {
@@ -26,17 +20,17 @@ export function useFetchTracks() {
     const timerRef = useRef<ReturnType<typeof setTimeout>>(null)
 
     const fetchTracks = async () => {
-        const response = await fetch(`/api/deezer/search/track?q=${query}`)
+        const response = await fetch(`https://itunes.apple.com/search?term=${query}&entity=song&limit=10`)
         // const response = await fetch(`https://ws.audioscrobbler.com/2.0/?method=track.search&track=${query}&api_key=${API_KEY}&format=json&limit=15`)
 
         if (response.ok) {
             const data = await response.json()
-            const results = data?.data
-            const fetchedTracks = results.map((result: DeezerTrack) =>
+            const results = data?.results
+            const fetchedTracks = results.map((result: ItunesTrack) =>
                 ({
-                    name: result.title,
-                    artist: result.artist.name,
-                    image: result.album.cover_medium,
+                    name: result.trackName,
+                    artist: result.artistName,
+                    image: result.artworkUrl60,
                 })
             )
 
